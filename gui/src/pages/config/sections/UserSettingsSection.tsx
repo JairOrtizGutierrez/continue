@@ -3,6 +3,7 @@ import {
   modifyAnyConfigWithSharedConfig,
 } from "core/config/sharedConfig";
 import { HubSessionInfo } from "core/control-plane/AuthTypes";
+import { BuiltInToolNames } from "core/tools/builtIn";
 import { isContinueTeamMember } from "core/util/isContinueTeamMember";
 import { useContext, useEffect, useState } from "react";
 import { Card, Toggle, useFontSize } from "../../../components/ui";
@@ -11,6 +12,7 @@ import { IdeMessengerContext } from "../../../context/IdeMessenger";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { updateConfig } from "../../../redux/slices/configSlice";
 import { selectCurrentOrg } from "../../../redux/slices/profilesSlice";
+import { setToolPolicy } from "../../../redux/slices/uiSlice";
 import { setLocalStorage } from "../../../util/localStorage";
 import { ConfigHeader } from "../components/ConfigHeader";
 import { ContinueFeaturesMenu } from "../components/ContinueFeaturesMenu";
@@ -95,6 +97,21 @@ export function UserSettingsSection() {
         .map((val) => val.trim())
         .filter((val) => !!val),
     });
+  };
+
+  const terminalToolPolicy =
+    useAppSelector(
+      (state) => state.ui.toolSettings[BuiltInToolNames.RunTerminalCommand],
+    ) ?? "allowedWithPermission";
+  const autoApproveTerminal = terminalToolPolicy === "allowedWithoutPermission";
+
+  const handleAutoApproveTerminalToggle = (value: boolean) => {
+    dispatch(
+      setToolPolicy({
+        toolName: BuiltInToolNames.RunTerminalCommand,
+        policy: value ? "allowedWithoutPermission" : "allowedWithPermission",
+      }),
+    );
   };
 
   const hasContinueEmail = isContinueTeamMember(
@@ -320,6 +337,13 @@ export function UserSettingsSection() {
                     onChange={(value) =>
                       handleUpdate({ continueAfterToolRejection: value })
                     }
+                  />
+                  <UserSetting
+                    type="toggle"
+                    title="Auto-approve terminal commands"
+                    description=" terminal commands will be executed automatically without asking for confirmation. Use with caution."
+                    value={autoApproveTerminal}
+                    onChange={handleAutoApproveTerminalToggle}
                   />
 
                   {hasContinueEmail && (

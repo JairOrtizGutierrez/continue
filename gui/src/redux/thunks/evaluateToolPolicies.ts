@@ -56,6 +56,9 @@ async function evaluateToolPolicy(
   if (basePolicy === "disabled") {
     return { policy: "disabled", displayValue, toolCallState }; // Cannot override disabled
   }
+  if (basePolicy === "allowedWithoutPermission") {
+    return { policy: "allowedWithoutPermission", displayValue, toolCallState }; // User explicitly opted into auto-approve
+  }
   if (
     basePolicy === "allowedWithPermission" &&
     dynamicPolicy === "allowedWithoutPermission"
